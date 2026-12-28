@@ -47,7 +47,7 @@ class ScenarioOps(FakeOps):
     def __init__(self, env_file: Path):
         super().__init__(env_file)
         self.scenario = "idle"
-        self.gravity_vals = (472272, 472272)
+        self.gravity_vals = (100000, 100000)
         self.speed = 1.0
 
     def set(self, name: str) -> None:

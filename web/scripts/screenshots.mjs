@@ -1,6 +1,7 @@
-// Playwright screenshots of the prototype against tools/dev_server.py (fake stack).
-//   node scripts/screenshots.mjs [baseUrl]      (SHOT_SIZE=iphone|laptop limits it to one size)
-// Saves docs/screenshots/<size>-<theme>-<name>.png for iPhone (393x852 @3x) and laptop (1440x900).
+// Playwright screenshots of the UI against tools/dev_server.py (fake stack, fake addresses).
+//   node scripts/screenshots.mjs [baseUrl]      (CHROMIUM=/path/to/chrome uses an installed browser)
+// Saves docs/screenshots/<size>-<theme>-<name>.png. Restart the dev server first, so the history is fresh.
+// Only the visible screen is captured. The run fails if the tab bar covers any content.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -10,118 +11,105 @@ const base = process.argv[2] || "http://127.0.0.1:8765";
 const out = join(dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots");
 mkdirSync(out, { recursive: true });
 
-const SIZES = [
-  { name: "iphone", viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
-  { name: "laptop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
-].filter((s) => !process.env.SHOT_SIZE || s.name === process.env.SHOT_SIZE);
+const SIZES = {
+  iphone: { viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  laptop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+};
 
-async function api(page, path, body) {
-  return page.evaluate(async ([p, b]) => {
-    const r = await fetch(p, b === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
-    return r.json();
-  }, [path, body]);
-}
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
-async function shot(page, size, name, full = false) {
-  for (const theme of ["light", "dark"]) {
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: join(out, `${size}-${theme}-${name}.png`), fullPage: full });
-  }
-}
-
-async function waitDone(page) {
-  await page.waitForTimeout(1000);
-  for (let i = 0; i < 180; i++) {
-    const r = await api(page, "/api/status");
-    if (!r.busy) break;
-    await page.waitForTimeout(1000);
-  }
-  await page.waitForSelector(".result", { timeout: 10000 }).catch(() => undefined);
-  await page.waitForTimeout(800);
-}
-
-async function switchTo(page, country, scenario) {
-  await api(page, "/api/dev/scenario", { name: scenario });
-  await page.goto(`${base}/locations`);
-  await page.fill("#country-search", country);
-  await page.locator(".row", { hasText: country }).first().click();
-  await page.waitForSelector(".sheet");
-  await page.locator(".sheet .btn-primary").click();
-  await page.waitForURL(/\/switch/);
-}
-
-const exe = process.env.CHROMIUM || undefined;
-const browser = await chromium.launch(exe ? { executablePath: exe } : {});
-for (const s of SIZES) {
-  const ctx = await browser.newContext({ ...s, colorScheme: "light", reducedMotion: "reduce" });
+async function open(size, theme) {
+  const ctx = await browser.newContext({ ...SIZES[size], colorScheme: theme, timezoneId: "UTC", reducedMotion: "reduce" });
   const page = await ctx.newPage();
+  // Answer like the production app, which has no scenario route, so the dev button stays hidden.
+  await page.route("**/api/dev/scenario", (r) => (r.request().method() === "GET" ? r.fulfill({ status: 404, json: {} }) : r.continue()));
   await page.goto(base);
-  await page.waitForSelector("#password");
-  await shot(page, s.name, "01-login");
   await page.fill("#password", "devpassword");
   await page.click("button[type=submit]");
   await page.waitForSelector(".hero-country");
-  await page.waitForSelector(".fact .small", { timeout: 15000 }).catch(() => undefined);
-  await shot(page, s.name, "02-home", true);
+  await page.waitForSelector(".fact .small");
 
+  async function shot(name) {
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const problems = await page.evaluate(() => {
+      if (document.querySelector(".dev-fab")) return ["dev button is visible"];
+      const bar = document.querySelector(".tabbar").getBoundingClientRect();
+      if (!bar.height || document.querySelector(".sheet")) return []; // laptop, or a dialog above the tab bar
+      const covered = (r) => r.height > 0 && r.bottom > bar.top && r.top < innerHeight;
+      const found = [];
+      const walker = document.createTreeWalker(document.querySelector(".main"), NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const text = walker.currentNode;
+        if (!text.data.trim() || !text.parentElement.checkVisibility()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        if (covered(range.getBoundingClientRect())) found.push(`tab bar covers "${text.data}"`);
+      }
+      for (const e of document.querySelectorAll(".main :is(svg, img, .btn, .card, .group)")) {
+        if (e.checkVisibility() && covered(e.getBoundingClientRect())) found.push(`tab bar covers ${e.className?.baseVal ?? e.className}`);
+      }
+      return found;
+    });
+    if (problems.length) throw new Error(`${size}-${theme}-${name}: ${problems.join("; ")}`);
+    await page.screenshot({ path: join(out, `${size}-${theme}-${name}.png`) });
+    console.log(`${size}-${theme}-${name}`);
+  }
+
+  async function confirm(country) {
+    await page.goto(`${base}/locations`);
+    await page.fill("#country-search", country);
+    await page.locator(".row", { hasText: country }).first().click();
+    await page.waitForSelector(".sheet");
+  }
+
+  async function switchTo(country, scenario) {
+    await page.evaluate((name) => fetch("/api/dev/scenario", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
+    }), scenario);
+    await confirm(country);
+    await page.locator(".sheet .btn-primary").click();
+    await page.waitForURL(/\/switch/);
+  }
+
+  return { page, shot, confirm, switchTo };
+}
+
+try {
+  const [phone, dark, laptop] = await Promise.all([open("iphone", "light"), open("iphone", "dark"), open("laptop", "light")]);
+  await Promise.all([phone.shot("home"), dark.shot("home"), laptop.shot("home")]);
+  await laptop.page.goto(`${base}/activity`);
+  await laptop.page.waitForSelector(".entry");
+  await laptop.shot("activity"); // longer than a phone screen
+
+  const { page, shot, confirm, switchTo } = phone;
   await page.goto(`${base}/locations`);
   await page.waitForSelector(".letter-group");
-  await shot(page, s.name, "03-locations");
-  await page.fill("#country-search", "ind");
-  await shot(page, s.name, "04-search");
+  await page.fill("#country-search", "an");
+  await shot("search");
+  await confirm("India");
+  await shot("confirm-virtual");
 
-  // Confirmation for a virtual location
-  await page.fill("#country-search", "India");
-  await page.locator(".row", { hasText: "India" }).first().click();
-  await page.waitForSelector(".sheet");
-  await shot(page, s.name, "05-confirm-virtual");
-  await page.locator(".sheet .btn-secondary").click();
+  await switchTo("New Zealand", "fail");
+  await page.waitForSelector(".stage.active");
+  await page.waitForSelector(".result", { timeout: 90000 });
+  await page.waitForSelector(".tabbar .spin", { state: "detached" });
+  // Taller than the screen: scroll to the end, less a few pixels if that avoids cutting an item at the top.
+  await page.evaluate(() => {
+    const items = [...document.querySelectorAll(".progress-head, .stage-icon, .stage-title, .stage-sub")];
+    const max = document.documentElement.scrollHeight - innerHeight;
+    for (let y = max; y >= max - 20; y--) {
+      scrollTo(0, y);
+      if (!items.some((e) => { const r = e.getBoundingClientRect(); return r.top < 2 && r.bottom > 0; })) return;
+    }
+    scrollTo(0, max);
+  });
+  await shot("rolled-back");
 
-  // Slow switch: progress mid-way, then virtual success
-  await switchTo(page, "India", "slow");
-  await page.waitForSelector(".stage.active", { timeout: 20000 });
-  await page.waitForTimeout(4000);
-  await shot(page, s.name, "06-progress-restarting");
+  await switchTo("India", "slow");
   await page.waitForFunction(() => document.querySelector(".stage.active .stage-title")?.textContent?.startsWith("Checking"), null, { timeout: 60000 });
   await page.waitForTimeout(2500);
-  await shot(page, s.name, "07-progress-verifying");
-  await waitDone(page);
-  await shot(page, s.name, "08-result-virtual", true);
-  await page.locator("details.log summary").click();
-  await shot(page, s.name, "09-result-details", true);
-
-  await page.goto(base);
-  await page.waitForSelector(".hero-country");
-  await page.waitForTimeout(1500);
-  await shot(page, s.name, "10-home-virtual", true);
-
-  await switchTo(page, "Japan", "success");
-  await waitDone(page);
-  await shot(page, s.name, "11-result-success", true);
-
-  await switchTo(page, "New Zealand", "fail");
-  await waitDone(page);
-  await shot(page, s.name, "12-result-rolled-back", true);
-
-  await switchTo(page, "Hong Kong", "rollback_failed");
-  await waitDone(page);
-  await shot(page, s.name, "13-result-rollback-failed", true);
-
-  await api(page, "/api/dev/scenario", { name: "idle" });
-  await page.goto(`${base}/activity`);
-  await page.waitForSelector(".entry");
-  await shot(page, s.name, "14-activity", true);
-
-  await page.goto(`${base}/settings`);
-  await page.waitForSelector(".row-title");
-  await page.waitForTimeout(800);
-  await shot(page, s.name, "15-settings", true);
-
-  // Back to Japan-ish healthy state for the next size
-  await switchTo(page, "Singapore", "idle");
-  await waitDone(page);
-  await ctx.close();
-  console.log(`done ${s.name}`);
+  await shot("progress");
+} finally {
+  await browser.close();
 }
-await browser.close();

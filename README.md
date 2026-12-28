@@ -1,12 +1,27 @@
 # VPN Switcher
 
+[![CI](https://github.com/SohamDarekar/vpn-country-switcher/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SohamDarekar/vpn-country-switcher/actions/workflows/ci.yml)
+
 A small self-hosted web app (PWA) that changes the exit country of a [Gluetun](https://github.com/qdm12/gluetun)
 VPN stack managed by [Coolify](https://coolify.io). It backs up the configuration, switches, verifies the
 result, and rolls back by itself if anything is wrong.
 
 | Home | Switching | Rolled back |
 |---|---|---|
-| ![Home screen](docs/screenshots/iphone-light-02-home.png) | ![Checks in progress](docs/screenshots/iphone-light-07-progress-verifying.png) | ![Rolled back](docs/screenshots/iphone-light-12-result-rolled-back.png) |
+| ![Home screen](docs/screenshots/iphone-light-home.png) | ![Checks in progress](docs/screenshots/iphone-light-progress.png) | ![Rolled back](docs/screenshots/iphone-light-rolled-back.png) |
+
+<details>
+<summary>More screenshots</summary>
+
+| Search | Virtual location | Dark theme |
+|---|---|---|
+| ![Search](docs/screenshots/iphone-light-search.png) | ![Confirming a virtual location](docs/screenshots/iphone-light-confirm-virtual.png) | ![Home screen, dark](docs/screenshots/iphone-dark-home.png) |
+
+![Home screen on a laptop](docs/screenshots/laptop-light-home.png)
+
+![Activity on a laptop](docs/screenshots/laptop-light-activity.png)
+
+</details>
 
 The screenshots use a simulated stack and fake addresses.
 
@@ -149,6 +164,7 @@ If a rollback fails or the app is broken:
 .venv/bin/python -m pytest -q          # everything external is mocked
 .venv/bin/python tools/dev_server.py   # UI with a simulated stack: http://127.0.0.1:8765, password: devpassword
 cd web && npm ci && npm run build      # rebuild the UI into app/static
+cd web && npm run shots                # retake docs/screenshots (needs a fresh dev server and Playwright's Chromium)
 docker build --target test .           # tests on the production Python version
 ```
 
