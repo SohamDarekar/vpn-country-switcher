@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "surfshark": {
+    "version": 4,
+    "timestamp": 1766454814,
+    "servers": [
+      {
+        "vpn": "wireguard",
+        "country": "Singapore",
+        "region": "Asia Pacific",
+        "city": "Singapore",
+        "hostname": "sg-sng.prod.surfshark.com",
+        "retroloc": "Singapore",
+        "wgpubkey": "AAAA",
+        "ips": [
+          "1.1.1.1"
+        ]
+      },
+      {
+        "vpn": "openvpn",
+        "country": "Singapore",
+        "city": "Singapore",
+        "hostname": "sg-sng.prod.surfshark.com",
+        "tcp": true,
+        "udp": true,
+        "ips": [
+          "1.1.1.1"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "New Zealand",
+        "city": "Auckland",
+        "hostname": "nz-akl.prod.surfshark.com",
+        "retroloc": "New Zealand",
+        "wgpubkey": "BBBB",
+        "ips": [
+          "1.1.1.2"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "Japan",
+        "city": "Tokyo",
+        "hostname": "jp-tok.prod.surfshark.com",
+        "retroloc": "Japan Tokyo",
+        "wgpubkey": "CCCC",
+        "ips": [
+          "1.1.1.3"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "Hong Kong",
+        "city": "Hong Kong",
+        "hostname": "hk-hkg.prod.surfshark.com",
+        "retroloc": "Hong Kong",
+        "wgpubkey": "DDDD",
+        "ips": [
+          "1.1.1.4"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "United States",
+        "city": "Dallas",
+        "hostname": "us-dal.prod.surfshark.com",
+        "wgpubkey": "EEEE",
+        "ips": [
+          "1.1.1.5"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "United States",
+        "city": "Seattle",
+        "hostname": "us-sea.prod.surfshark.com",
+        "wgpubkey": "FFFF",
+        "ips": [
+          "1.1.1.6"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "Mongolia",
+        "city": "Ulaanbaatar",
+        "hostname": "mn-uln.prod.surfshark.com",
+        "retroloc": "Hong Kong",
+        "wgpubkey": "GGGG",
+        "ips": [
+          "1.1.1.7"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "South Korea",
+        "city": "Seoul",
+        "hostname": "kr-seo.prod.surfshark.com",
+        "retroloc": "Korea",
+        "wgpubkey": "HHHH",
+        "ips": [
+          "1.1.1.8"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "Canada",
+        "city": "Toronto",
+        "hostname": "au-syd.prod.surfshark.com",
+        "retroloc": "Canada Toronto",
+        "wgpubkey": "IIII",
+        "ips": [
+          "1.1.1.9"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "New Caledonia",
+        "city": "Noumea",
+        "hostname": "nc-nou.prod.surfshark.com",
+        "wgpubkey": "",
+        "ips": [
+          "1.1.1.10"
+        ]
+      },
+      {
+        "vpn": "openvpn",
+        "country": "Atlantis",
+        "city": "Lost",
+        "hostname": "xx.prod.surfshark.com",
+        "tcp": true,
+        "ips": [
+          "1.1.1.11"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "New Zealand",
+        "city": "Wellington",
+        "hostname": "nz-wlg.prod.surfshark.com",
+        "wgpubkey": "JJJJ",
+        "ips": [
+          "1.1.1.12"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "India",
+        "region": "Asia Pacific",
+        "city": "Delhi",
+        "hostname": "in-del.prod.surfshark.com",
+        "wgpubkey": "KKKK",
+        "ips": [
+          "1.1.1.13"
+        ]
+      },
+      {
+        "vpn": "wireguard",
+        "country": "India",
+        "region": "Asia Pacific",
+        "city": "Mumbai",
+        "hostname": "in-mum.prod.surfshark.com",
+        "wgpubkey": "LLLL",
+        "ips": [
+          "1.1.1.14"
+        ]
+      }
+    ]
+  },
+  "mullvad": {
+    "version": 1,
+    "timestamp": 1,
+    "servers": [
+      {
+        "vpn": "wireguard",
+        "country": "Narnia",
+        "wgpubkey": "ZZZ"
+      }
+    ]
+  }
+}

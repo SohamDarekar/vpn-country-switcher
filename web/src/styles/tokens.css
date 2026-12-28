@@ -1,0 +1,108 @@
+/* ---------- Type scale ----------
+   On iPhone the root follows the iOS text-size setting (font: -apple-system-body, 17px by default).
+   Every size is max(<px floor>, <share of the root>): bigger iOS text scales the app up, smaller iOS
+   text can never take anything below its floor. Nothing is ever below 16px. Inputs are fixed at 17px
+   so iOS never zooms on focus. On desktop the root is the browser default (16px). */
+:root {
+  --fs-min: max(16px, calc(16rem / 17));      /* captions, badges, timestamps, log */
+  --fs-body: max(17px, calc(17rem / 17));     /* normal text */
+  --fs-lead: max(19px, calc(19rem / 17));
+  --fs-section: max(21px, calc(21rem / 17));
+  --fs-title: max(30px, calc(30rem / 17));
+  --fs-hero: max(42px, calc(42rem / 17));
+  --fs-input: 17px;
+
+  --font-ui: "Instrument Sans Variable", "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --tap: 44px;
+  --row: 60px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 240ms;
+
+  --tabbar-h: 64px;
+  --sidebar-w: 248px;
+  --content-w: 760px;
+}
+
+/* ---------- Light: warm paper ---------- */
+:root {
+  color-scheme: light;
+  --bg: #f5f3ee;
+  --bg-sunk: #ece9e1;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --line: #e2ded4;
+  --line-strong: #cfc9bc;
+  --text: #14171c;
+  --text-2: #5a6270;
+  --text-3: #6f7683;
+
+  --accent: #3346e0;
+  --accent-press: #2636c4;
+  --accent-soft: #e6e9fc;
+  --on-accent: #ffffff;
+
+  --ok: #1c8a55;
+  --ok-soft: #e2f3ea;
+  --warn: #a86200;
+  --warn-soft: #fbeed8;
+  --err: #c8343a;
+  --err-soft: #fbe4e3;
+  --prog: var(--accent);
+  --prog-soft: var(--accent-soft);
+
+  --shadow-sheet: 0 -8px 40px rgba(20, 23, 28, 0.14);
+  --shadow-card: 0 1px 0 rgba(20, 23, 28, 0.04);
+  --scrim: rgba(20, 23, 28, 0.36);
+  --focus: 0 0 0 3px #ffffff, 0 0 0 5px var(--accent);
+}
+
+/* ---------- Dark: deep ink (tuned, not inverted) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0e1116;
+    --bg-sunk: #0a0c10;
+    --surface: #171b22;
+    --surface-2: #1c212a;
+    --line: #262c36;
+    --line-strong: #353d4a;
+    --text: #eceff4;
+    --text-2: #a3acba;
+    --text-3: #8c95a4;
+
+    --accent: #8c9bff;
+    --accent-press: #a5b0ff;
+    --accent-soft: #232a4d;
+    --on-accent: #0e1116;
+
+    --ok: #45c98a;
+    --ok-soft: #14301f;
+    --warn: #f2b54a;
+    --warn-soft: #3a2a0d;
+    --err: #ff7a7a;
+    --err-soft: #3d1618;
+
+    --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.5);
+    --shadow-card: none;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}

@@ -1,0 +1,71 @@
+# Coolify resource "vpn-switcher" (Docker Compose build pack). NOT part of the vpn stack.
+services:
+  vpn-switcher:
+    build:
+      context: .
+      target: runtime
+    # Host networking: reaches the Gluetun, Pi-hole and Coolify APIs on loopback, and the exit node's DNS
+    # through the host's Tailscale.
+    # uvicorn binds ${VS_HOST:-127.0.0.1}:${VS_PORT}; published with `tailscale serve` or a reverse proxy.
+    network_mode: host
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      # Secrets (set in Coolify, never commit)
+      VS_COOLIFY_TOKEN: ${VS_COOLIFY_TOKEN}
+      VS_GLUETUN_API_KEY: ${VS_GLUETUN_API_KEY}
+      VS_PIHOLE_MAIN_PASSWORD: ${VS_PIHOLE_MAIN_PASSWORD}
+      VS_PIHOLE_VPN_PASSWORD: ${VS_PIHOLE_VPN_PASSWORD}
+      VS_PASSWORD_HASH_B64: ${VS_PASSWORD_HASH_B64}
+      VS_SESSION_SECRET: ${VS_SESSION_SECRET}
+      # Optional Web Push (python -m app.vapidgen); leave unset to disable
+      VS_VAPID_PUBLIC_KEY: ${VS_VAPID_PUBLIC_KEY:-}
+      VS_VAPID_PRIVATE_KEY: ${VS_VAPID_PRIVATE_KEY:-}
+      VS_VAPID_SUBJECT: ${VS_VAPID_SUBJECT:-}
+      # Optional ntfy (leave unset to disable)
+      VS_NTFY_URL: ${VS_NTFY_URL:-}
+      VS_NTFY_TOPIC: ${VS_NTFY_TOPIC:-}
+      VS_NTFY_TOKEN: ${VS_NTFY_TOKEN:-}
+      # Required, no default: the app refuses to start without them
+      VS_ALLOWED_ORIGINS: ${VS_ALLOWED_ORIGINS}
+      VS_SERVICE_UUID: ${VS_SERVICE_UUID}
+      VS_GLUETUN_URL: ${VS_GLUETUN_URL}
+      VS_PIHOLE_MAIN_URL: ${VS_PIHOLE_MAIN_URL}
+      VS_PIHOLE_VPN_URL: ${VS_PIHOLE_VPN_URL}
+      VS_QBITTORRENT_URL: ${VS_QBITTORRENT_URL}
+      VS_EXIT_DNS: ${VS_EXIT_DNS}
+      VS_HOME_COUNTRY: ${VS_HOME_COUNTRY}
+      VS_EXPECTED_CONTAINERS: ${VS_EXPECTED_CONTAINERS}
+      # Optional, generic defaults
+      VS_HOST: ${VS_HOST:-127.0.0.1}
+      VS_PORT: ${VS_PORT:-3142}
+      VS_COOLIFY_URL: ${VS_COOLIFY_URL:-http://127.0.0.1:8000/api/v1}
+      VS_MAIN_DNS: ${VS_MAIN_DNS:-127.0.0.1}
+      VS_TRUSTED_PROXIES: ${VS_TRUSTED_PROXIES:-}
+      VS_FORCE_FAIL: ${VS_FORCE_FAIL:-false}
+    # Host paths are required too. Long syntax on purpose: Compose stops on an empty source or a missing
+    # path, where the short syntax could silently mount a new empty volume.
+    volumes:
+      - type: bind
+        source: ${VS_HOST_ENV_DIR}
+        target: /gluetun-env
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${VS_HOST_SERVERS_JSON}
+        target: /servers.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${VS_HOST_DATA_DIR}
+        target: /data
+        bind:
+          create_host_path: false
